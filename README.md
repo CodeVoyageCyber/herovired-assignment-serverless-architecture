@@ -2,11 +2,17 @@
 
 This repository contains Lambda-ready Python implementations for all four tasks in the assignment brief. The handlers are designed to be pasted into Lambda as `lambda_function.py` with handler setting `lambda_function.lambda_handler`.
 
-The task definitions below are based on `task.txt`. Each assignment has two parts: **Steps followed to solve** describes the code and documentation prepared for this submission; **AWS setup and run steps** tells a user how to carry out and verify the task in AWS. AWS setup, deployment, and invocation were not performed for this submission.
+The task definitions below follow the assignment brief. Each assignment has two parts: **Steps followed to solve** describes the code and documentation prepared for this submission; **AWS setup and run steps** tells a user how to carry out and verify the task in AWS. AWS setup, deployment, and invocation were not performed for this submission.
 
 ## Evidence and scope
 
-The code and walkthrough documentation are prepared without creating, changing, or invoking AWS resources. The images under `screenshots/` are **illustrative workflow diagrams**, not screenshots from the AWS Console or proof of deployment. No AWS account activity or invocation logs are represented here. To meet the assignment's screenshot evidence requirement, capture your own console and CloudWatch screenshots while following the steps below, and replace or supplement the illustrations with those authentic screenshots.
+No AWS resources were created, changed, or invoked while preparing the Lambda implementations in this repository. The images under `screenshots/` are **illustrative workflow diagrams**, not AWS Console screenshots. The linked practical walkthrough contains screenshots from the supplied exercise record; they are not proof that the handlers in this repository were deployed. Capture fresh console and CloudWatch evidence for any new deployment.
+
+## Practical walkthrough and console snapshots
+
+See the [AWS Serverless Exercise walkthrough](aws-serverless-exercise.md) for the practical steps and console screenshots contained in the supplied DOCX. The Markdown version preserves all 31 embedded images in the adjacent `aws-serverless-exercise_media/` folder and includes the exercise code and notes. It covers EC2 start/stop, S3 cleanup, EBS snapshots, EC2 auto-tagging, and S3 encryption monitoring.
+
+These are screenshots from the supplied exercise record and provide practical visual examples. They were not captured during the preparation of this repository's Lambda implementations; use the walkthrough as reference material and capture fresh invocation evidence for any new deployment.
 
 ## Repository contents
 
