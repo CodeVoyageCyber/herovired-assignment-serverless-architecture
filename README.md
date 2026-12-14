@@ -2,6 +2,8 @@
 
 This repository contains Lambda-ready Python implementations for all four tasks in the assignment brief. The handlers are designed to be pasted into Lambda as `lambda_function.py` with handler setting `lambda_function.lambda_handler`.
 
+The task definitions below are based on `task.txt`. Each assignment has two parts: **Steps followed to solve** describes the code and documentation prepared for this submission; **AWS setup and run steps** tells a user how to carry out and verify the task in AWS. AWS setup, deployment, and invocation were not performed for this submission.
+
 ## Evidence and scope
 
 The code and walkthrough documentation are prepared without creating, changing, or invoking AWS resources. The images under `screenshots/` are **illustrative workflow diagrams**, not screenshots from the AWS Console or proof of deployment. No AWS account activity or invocation logs are represented here. To meet the assignment's screenshot evidence requirement, capture your own console and CloudWatch screenshots while following the steps below, and replace or supplement the illustrations with those authentic screenshots.
@@ -27,7 +29,18 @@ The assignment handout suggests broad managed policies for convenience. For a re
 
 ## Assignment 1 — Manage EC2 instances by tag
 
-### Setup and run
+### Task definition from `task.txt`
+
+Automate starting and stopping EC2 instances based on tags: stop instances tagged `Action=Auto-Stop` and start instances tagged `Action=Auto-Start`. The task brief asks for two instances, a Lambda execution role with EC2 permissions, a Boto3 Lambda function, and a manual invocation to confirm the state changes.
+
+### Steps followed to solve
+
+1. Added `assignment1_ec2_instance_management/lambda_function.py` with an EC2 Boto3 client.
+2. Queried instances using the `Action` tag and current state, so only running stop targets and stopped start targets are selected.
+3. Called `stop_instances` and `start_instances` for non-empty ID lists, and logged and returned the affected IDs.
+4. Documented the IAM actions, Lambda configuration, manual test, and evidence to capture.
+
+### AWS setup and run steps
 
 1. In **EC2 → Instances**, launch two test instances in the chosen Region. Add tag `Action=Auto-Stop` to one and `Action=Auto-Start` to the other.
 2. Create a Lambda execution role with `ec2:DescribeInstances`, `ec2:StopInstances`, and `ec2:StartInstances`. `DescribeInstances` uses `Resource: "*"`; restrict start/stop to the intended instance ARNs when practical.
@@ -40,7 +53,18 @@ The handler only calls stop for currently running tagged instances and start for
 
 ## Assignment 2 — Delete old S3 objects
 
-### Setup and run
+### Task definition from `task.txt`
+
+Automate deletion of files older than 30 days in a specific S3 bucket. The task brief asks for a bucket with test objects, an S3-authorized Lambda role, a Boto3 Lambda function, and a manual invocation to verify that only newer files remain.
+
+### Steps followed to solve
+
+1. Added `assignment2_s3_cleanup/lambda_function.py` with an S3 Boto3 client and `BUCKET_NAME` configuration.
+2. Paginated `list_objects_v2` results and compared each object's `LastModified` value against a UTC cutoff (30 days by default; configurable for controlled testing).
+3. Deleted expired keys in batches of up to 1,000, raised an error if S3 reported a failed deletion, and logged/returned the deleted keys.
+4. Documented the IAM actions, test setup, manual invocation, and verification evidence.
+
+### AWS setup and run steps
 
 1. Create a test bucket in **S3** and upload test objects. S3 object `LastModified` is service-managed; changing your computer's clock does not make an uploaded object old. For a realistic test, use pre-existing test data or adjust the cutoff temporarily in a non-production test.
 2. Create the Lambda role with `s3:ListBucket` on the bucket ARN and `s3:DeleteObject` on its object ARN, plus CloudWatch Logs permissions.
@@ -53,7 +77,18 @@ The function paginates object listings, compares timezone-aware S3 timestamps wi
 
 ## Assignment 3 — Find buckets without encryption configuration
 
-### Setup and run
+### Task definition from `task.txt`
+
+Automate detection of S3 buckets without server-side encryption enabled. The task brief asks for several buckets with differing encryption configurations, a read-authorized Lambda role, a Boto3 Lambda function, and a manual invocation followed by review of the logs.
+
+### Steps followed to solve
+
+1. Added `assignment3_unencrypted_s3_monitor/lambda_function.py` with an S3 Boto3 client.
+2. Listed buckets and checked each bucket's server-side encryption configuration.
+3. Reported only the specific API response that means no encryption configuration exists; other errors are raised so access failures are not mislabeled as unencrypted buckets.
+4. Logged and returned the bucket names, and documented permissions, deployment, invocation, and verification.
+
+### AWS setup and run steps
 
 1. Use existing buckets or create test buckets with different default encryption settings.
 2. Create the Lambda role with `s3:ListAllMyBuckets` and `s3:GetEncryptionConfiguration` on the bucket resources, plus CloudWatch Logs permissions. Some IAM policy setups may require `s3:GetBucketLocation` for account-wide bucket inspection.
@@ -66,7 +101,18 @@ This checks whether a bucket-level default encryption configuration exists. An a
 
 ## Assignment 4 — Create and clean up EBS snapshots
 
-### Setup and run
+### Task definition from `task.txt`
+
+Automate snapshots for specified EBS volumes and delete snapshots older than 30 days. The task brief asks for a volume ID, a Lambda role that can create and delete snapshots, a Boto3 Lambda function, and manual or scheduled invocation followed by verification.
+
+### Steps followed to solve
+
+1. Added `assignment4_ebs_snapshot_cleanup/lambda_function.py` with an EC2 Boto3 client and `VOLUME_ID` configuration.
+2. Created a snapshot for that volume and tagged it with a marker identifying snapshots managed by this function.
+3. Paginated snapshots for the configured volume and deleted only older-than-retention snapshots carrying the management tag, preserving unrelated snapshots.
+4. Logged and returned the created/deleted IDs, and documented IAM actions, deployment, manual verification, and the optional EventBridge schedule.
+
+### AWS setup and run steps
 
 1. In **EC2 → Volumes**, choose an existing suitable test volume or create one, and note its ID. The Lambda and volume must be in the same Region. Consider snapshot cost and retention before using a real volume.
 2. Create the Lambda role with `ec2:CreateSnapshot`, `ec2:DescribeSnapshots`, `ec2:DeleteSnapshot`, and `ec2:CreateTags`. Scope delete access to snapshots tagged `ManagedBy=ebs-snapshot-cleanup-lambda` where supported by your IAM policy, and restrict create to the intended volume where possible. Add CloudWatch Logs permissions.
